@@ -2,13 +2,16 @@ package com.laporeon.javoid.config;
 
 import com.laporeon.javoid.commands.BotCommand;
 import com.laporeon.javoid.helpers.BundleManager;
+import com.laporeon.javoid.listeners.ColorRoleListener;
 import com.laporeon.javoid.listeners.CommandListener;
+import com.laporeon.javoid.listeners.MemberJoinListener;
 import com.laporeon.javoid.listeners.ReadyEventListener;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
+import net.dv8tion.jda.api.requests.GatewayIntent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,10 +28,14 @@ public final class BotConfiguration {
         EnvironmentConfiguration.validate();
 
         List<BotCommand> commands = loadCommands();
-        CommandListener commandListener = new CommandListener(commands);
 
         JDA jda = JDABuilder.createLight(EnvironmentConfiguration.token())
-                            .addEventListeners(new ReadyEventListener(), commandListener)
+                            .enableIntents(GatewayIntent.GUILD_MEMBERS)
+                            .addEventListeners(
+                                    new ReadyEventListener(),
+                                    new CommandListener(commands),
+                                    new ColorRoleListener(),
+                                    new MemberJoinListener())
                             .build()
                             .awaitReady();
 
