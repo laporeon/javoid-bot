@@ -4,9 +4,9 @@ import com.google.auto.service.AutoService;
 import com.laporeon.javoid.commands.BotCommand;
 import com.laporeon.javoid.helpers.BundleManager;
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.interactions.commands.build.Commands;
+import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 
 import java.awt.*;
 
@@ -20,25 +20,18 @@ public class OldCommand implements BotCommand {
     }
 
     @Override
-    public String getDescription() {
-        return BundleManager.get("old.description");
-    }
-
-    @Override
-    public void execute(MessageReceivedEvent event, String[] args) {
-        event.getChannel().sendMessageEmbeds(embed()).queue();
+    public SlashCommandData getCommandData() {
+        return Commands.slash(COMMAND_NAME, BundleManager.get("old.description"));
     }
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
-        event.replyEmbeds(embed()).queue();
-    }
-
-    private MessageEmbed embed() {
-        return new EmbedBuilder()
+        event.replyEmbeds(
+                new EmbedBuilder()
                 .setColor(Color.GRAY)
                 .setTitle(BundleManager.get("old.title"))
                 .setThumbnail(BundleManager.get("old.imageUrl"))
-                .setDescription(BundleManager.get("old.body")).build();
+                .setDescription(BundleManager.get("old.body")).build()
+        ).queue();
     }
 }

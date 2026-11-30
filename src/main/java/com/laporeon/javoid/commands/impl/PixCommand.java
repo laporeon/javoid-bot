@@ -5,7 +5,8 @@ import com.laporeon.javoid.commands.BotCommand;
 import com.laporeon.javoid.helpers.BundleManager;
 import com.laporeon.javoid.helpers.FileManager;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.interactions.commands.build.Commands;
+import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 
 @AutoService(BotCommand.class)
 public class PixCommand implements BotCommand {
@@ -19,13 +20,8 @@ public class PixCommand implements BotCommand {
     }
 
     @Override
-    public String getDescription() {
-        return BundleManager.get("pix.description");
-    }
-
-    @Override
-    public void execute(MessageReceivedEvent event, String[] args) {
-        event.getMessage().replyFiles(FileManager.voiceMessage(AUDIO_FILENAME, AUDIO_SECONDS)).setVoiceMessage(true).queue();
+    public SlashCommandData getCommandData() {
+        return Commands.slash(COMMAND_NAME, BundleManager.get("pix.description"));
     }
 
     @Override

@@ -5,7 +5,8 @@ import com.laporeon.javoid.commands.BotCommand;
 import com.laporeon.javoid.helpers.BundleManager;
 import com.laporeon.javoid.helpers.RandomMessages;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.interactions.commands.build.Commands;
+import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 
 @AutoService(BotCommand.class)
 public class DiscouragingCommand implements BotCommand {
@@ -17,21 +18,13 @@ public class DiscouragingCommand implements BotCommand {
     }
 
     @Override
-    public String getDescription() {
-        return BundleManager.get("discouraging.description");
-    }
-
-    @Override
-    public void execute(MessageReceivedEvent event, String[] args) {
-        event.getChannel().sendMessage(randomMessage()).queue();
+    public SlashCommandData getCommandData() {
+        return Commands.slash(COMMAND_NAME, BundleManager.get("discouraging.description"));
     }
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
-        event.reply(randomMessage()).queue();
-    }
-
-    private String randomMessage() {
-        return RandomMessages.generateMessage(RandomMessages.DISCOURAGING_MESSAGES);
+        String message = RandomMessages.generateMessage(RandomMessages.DISCOURAGING_MESSAGES);
+        event.reply(message).queue();
     }
 }

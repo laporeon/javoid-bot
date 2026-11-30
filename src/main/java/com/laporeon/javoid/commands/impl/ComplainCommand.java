@@ -4,9 +4,9 @@ import com.google.auto.service.AutoService;
 import com.laporeon.javoid.commands.BotCommand;
 import com.laporeon.javoid.helpers.BundleManager;
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.interactions.commands.build.Commands;
+import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 
 import java.awt.*;
 
@@ -20,25 +20,18 @@ public class ComplainCommand implements BotCommand {
     }
 
     @Override
-    public String getDescription() {
-        return BundleManager.get("complain.description");
-    }
-
-    @Override
-    public void execute(MessageReceivedEvent event, String[] args) {
-        event.getChannel().sendMessageEmbeds(embed()).queue();
+    public SlashCommandData getCommandData() {
+        return Commands.slash(COMMAND_NAME, BundleManager.get("complain.description"));
     }
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
-        event.replyEmbeds(embed()).queue();
-    }
-
-    private MessageEmbed embed() {
-        return new EmbedBuilder()
-                .setColor(Color.YELLOW)
-                .setTitle(BundleManager.get("complain.title"))
-                .setImage(BundleManager.get("complain.imageUrl"))
-                .setDescription(BundleManager.get("complain.body")).build();
+        event.replyEmbeds(
+                new EmbedBuilder()
+                        .setColor(Color.YELLOW)
+                        .setTitle(BundleManager.get("complain.title"))
+                        .setImage(BundleManager.get("complain.imageUrl"))
+                        .setDescription(BundleManager.get("complain.body")).build()
+        ).queue();
     }
 }

@@ -1,13 +1,14 @@
 package com.laporeon.javoid.config;
 
 import com.laporeon.javoid.commands.BotCommand;
+import com.laporeon.javoid.helpers.BundleManager;
 import com.laporeon.javoid.listeners.CommandListener;
 import com.laporeon.javoid.listeners.ReadyEventListener;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Guild;
-import net.dv8tion.jda.api.interactions.commands.build.CommandData;
-import net.dv8tion.jda.api.requests.GatewayIntent;
+import net.dv8tion.jda.api.interactions.commands.build.Commands;
+import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,15 +27,13 @@ public final class BotConfiguration {
         List<BotCommand> commands = loadCommands();
         CommandListener commandListener = new CommandListener(commands);
 
-        JDA jda = JDABuilder.createLight(EnvironmentConfiguration.token(),
-                                    GatewayIntent.GUILD_MESSAGES,
-                                    GatewayIntent.MESSAGE_CONTENT)
+        JDA jda = JDABuilder.createLight(EnvironmentConfiguration.token())
                             .addEventListeners(new ReadyEventListener(), commandListener)
                             .build()
                             .awaitReady();
 
         try {
-            registerSlashCommands(jda, commandListener.slashCommandData());
+            registerSlashCommands(jda, commands);
         } catch (RuntimeException ex) {
             log.error("failed to register slash commands", ex);
         }
@@ -47,10 +46,17 @@ public final class BotConfiguration {
                             .toList();
     }
 
-    private static void registerSlashCommands(JDA jda, List<? extends CommandData> data) {
+    private static void registerSlashCommands(JDA jda, List<BotCommand> commands) {
         clearGuildCommands(jda);
 
-        jda.updateCommands().addCommands(data).queue(
+        List<SlashCommandData> data = commands.stream()
+                                              .map(BotCommand::getCommandData)
+                                              .toList();
+
+        jda.updateCommands()
+           .addCommands(Commands.slash(CommandListener.HELP_COMMAND, BundleManager.get("help.self")))
+           .addCommands(data)
+           .queue(
                 registered -> log.info("{} global slash commands registered", registered.size()),
                 error -> log.error("failed to register global slash commands", error)
         );

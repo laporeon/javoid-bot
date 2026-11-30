@@ -5,7 +5,8 @@ import com.laporeon.javoid.commands.BotCommand;
 import com.laporeon.javoid.helpers.BundleManager;
 import com.laporeon.javoid.helpers.RandomMessages;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.interactions.commands.build.Commands;
+import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 
 @AutoService(BotCommand.class)
 public class GoodMorningCommand implements BotCommand {
@@ -17,22 +18,13 @@ public class GoodMorningCommand implements BotCommand {
     }
 
     @Override
-    public String getDescription() {
-        return BundleManager.get("morning.description");
+    public SlashCommandData getCommandData() {
+        return Commands.slash(COMMAND_NAME, BundleManager.get("morning.description"));
     }
-
-    @Override
-    public void execute(MessageReceivedEvent event, String[] args) {
-        event.getChannel().sendMessage(body()).queue();
-    }
-
+    
     @Override
     public void execute(SlashCommandInteractionEvent event) {
-        event.reply(body()).queue();
-    }
-
-    private String body() {
         String message = RandomMessages.generateMessage(RandomMessages.GOOD_MORNING_MESSAGES);
-        return BundleManager.get("morning.body", message);
+        event.reply(BundleManager.get("morning.body", message)).queue();
     }
 }
