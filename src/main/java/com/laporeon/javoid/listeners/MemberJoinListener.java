@@ -22,6 +22,8 @@ public class MemberJoinListener extends ListenerAdapter {
     @Override
     public void onGuildMemberJoin(GuildMemberJoinEvent event) {
         Member member = event.getMember();
+        log.info("member joined | guild_id={} user_id={} bot={}",
+                event.getGuild().getId(), member.getId(), member.getUser().isBot());
         if (member.getUser().isBot()) return;
 
         Guild guild = event.getGuild();
@@ -48,7 +50,7 @@ public class MemberJoinListener extends ListenerAdapter {
             }
             channel.sendMessage(message)
                    .addFiles(FileUpload.fromData(image, "welcome.png"))
-                   .queue(null, failure -> log.error("failed to send welcome message | guild_id={} user_id={}",
+                   .queue(sent -> log.info("welcome message sent | guild_id={} user_id={}", guild.getId(), member.getId()), failure -> log.error("failed to send welcome message | guild_id={} user_id={}",
                            guild.getId(), member.getId(), failure));
         });
     }
