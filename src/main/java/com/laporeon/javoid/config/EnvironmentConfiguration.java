@@ -12,8 +12,13 @@ public class EnvironmentConfiguration {
         return require("DISCORD_TOKEN");
     }
 
+    public static String welcomeChannelId() {
+        return require("WELCOME_CHANNEL_ID");
+    }
+
     public static void validate() {
         token();
+        welcomeChannelId();
     }
 
     private static String require(String key) {
