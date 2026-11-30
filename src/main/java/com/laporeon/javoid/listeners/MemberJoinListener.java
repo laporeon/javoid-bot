@@ -8,16 +8,18 @@ import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberJoinEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
-import net.dv8tion.jda.api.utils.FileUpload;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 public class MemberJoinListener extends ListenerAdapter {
     private static final Logger log = LoggerFactory.getLogger(MemberJoinListener.class);
 
-    private final WelcomeCardGenerator cardGenerator = new WelcomeCardGenerator();
+    public MemberJoinListener() {
+        CompletableFuture.runAsync(WelcomeCardGenerator::warmUp);
+    }
 
     @Override
     public void onGuildMemberJoin(GuildMemberJoinEvent event) {
@@ -38,20 +40,31 @@ public class MemberJoinListener extends ListenerAdapter {
 
         CompletableFuture.supplyAsync(() -> {
             try {
-                return cardGenerator.generate(member);
+                return WelcomeCardGenerator.createWelcomeCard(
+                        member.getEffectiveName(),
+                        member.getUser().getName(),
+                        member.getEffectiveAvatarUrl() + "?size=256");
             } catch (Exception e) {
                 throw new IllegalStateException(e);
             }
-        }).whenComplete((image, error) -> {
-            if (error != null) {
-                log.error("failed to generate welcome card | guild_id={} user_id={}", guild.getId(), member.getId(), error);
-                channel.sendMessage(message).queue();
-                return;
+        }).orTimeout(60, TimeUnit.SECONDS).whenComplete((card, error) -> {
+            try {
+                if (error != null) {
+                    log.error("failed to generate welcome card | guild_id={} user_id={}", guild.getId(), member.getId(), error);
+                    channel.sendMessage(message).queue(null, failure -> logSendFailure(guild, member, failure));
+                    return;
+                }
+                channel.sendMessage(message)
+                       .addFiles(card)
+                       .queue(sent -> log.info("welcome message sent | guild_id={} user_id={}", guild.getId(), member.getId()),
+                               failure -> logSendFailure(guild, member, failure));
+            } catch (RuntimeException e) {
+                logSendFailure(guild, member, e);
             }
-            channel.sendMessage(message)
-                   .addFiles(FileUpload.fromData(image, "welcome.png"))
-                   .queue(sent -> log.info("welcome message sent | guild_id={} user_id={}", guild.getId(), member.getId()), failure -> log.error("failed to send welcome message | guild_id={} user_id={}",
-                           guild.getId(), member.getId(), failure));
         });
+    }
+
+    private void logSendFailure(Guild guild, Member member, Throwable failure) {
+        log.error("failed to send welcome message | guild_id={} user_id={}", guild.getId(), member.getId(), failure);
     }
 }
