@@ -8,9 +8,13 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 
+import java.time.LocalTime;
+import java.time.ZoneId;
+
 @AutoService(BotCommand.class)
 public class GoodMorningCommand implements BotCommand {
     private static final String COMMAND_NAME = "bdia";
+    private static final ZoneId SAO_PAULO = ZoneId.of("America/Sao_Paulo");
 
     @Override
     public String getName() {
@@ -25,6 +29,13 @@ public class GoodMorningCommand implements BotCommand {
     @Override
     public void execute(SlashCommandInteractionEvent event) {
         String message = RandomMessages.generateMessage(RandomMessages.GOOD_MORNING_MESSAGES);
-        event.reply(BundleManager.get("morning.body", message)).queue();
+        event.reply(BundleManager.get(bodyKey(LocalTime.now(SAO_PAULO)), message)).queue();
+    }
+
+    private static String bodyKey(LocalTime now) {
+        int hour = now.getHour();
+        if (hour >= 5 && hour < 12) return "morning.body.day";
+        if (hour >= 12 && hour < 18) return "morning.body.afternoon";
+        return "morning.body.night";
     }
 }
