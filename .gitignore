@@ -28,3 +28,7 @@ hs_err_pid*.log
 ### Mac OS ###
 .DS_Store
 Thumbs.db
+
+.env
+discloud.zip
+.discloud-tmp/
