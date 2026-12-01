@@ -3,6 +3,8 @@ package com.laporeon.javoid.commands.impl;
 import com.google.auto.service.AutoService;
 import com.laporeon.javoid.commands.BotCommand;
 import com.laporeon.javoid.helpers.BundleManager;
+import com.laporeon.javoid.helpers.ColorRoleManager;
+import com.laporeon.javoid.listeners.ColorRoleListener;
 import com.laporeon.javoid.helpers.enums.ColorRole;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
@@ -39,7 +41,7 @@ public class ColorCommand implements BotCommand {
         if (guild == null) return;
 
         event.deferReply(true)
-             .queue(hook -> ColorRole.ensureAll(guild)
+             .queue(hook -> ColorRoleManager.ensureAll(guild)
                                      .whenComplete((roles, error) -> {
                                          if (error != null) {
                                              log.error("failed to prepare color roles | guild_id={}", guild.getId(), error);
@@ -56,14 +58,14 @@ public class ColorCommand implements BotCommand {
                     .setColor(ColorRole.ROXO.color())
                     .setDescription(BundleManager.get("colors.body", availableColors));
 
-            var menu = StringSelectMenu.create(ColorRole.MENU_ID)
+            var menu = StringSelectMenu.create(ColorRoleListener.MENU_ID)
                                        .setPlaceholder(BundleManager.get("colors.placeholder"));
 
             for (ColorRole color : ColorRole.values()) {
                 menu.addOption(color.roleName(), color.name());
             }
 
-            var removeButton = Button.danger(ColorRole.REMOVE_BUTTON_ID, BundleManager.get("colors.button.remove"));
+            var removeButton = Button.danger(ColorRoleListener.REMOVE_BUTTON_ID, BundleManager.get("colors.button.remove"));
 
             hook.editOriginalEmbeds(embed.build())
                 .setComponents(ActionRow.of(menu.build()), ActionRow.of(removeButton))
