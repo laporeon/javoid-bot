@@ -1,0 +1,17 @@
+services:
+  javoid-bot:
+    build: .
+    container_name: javoid-bot
+    restart: unless-stopped
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN}
+      WELCOME_CHANNEL_ID: ${WELCOME_CHANNEL_ID}
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
