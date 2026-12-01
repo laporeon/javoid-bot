@@ -1,6 +1,7 @@
 package com.laporeon.javoid.listeners;
 
 import com.laporeon.javoid.helpers.BundleManager;
+import com.laporeon.javoid.helpers.ColorRoleManager;
 import com.laporeon.javoid.helpers.enums.ColorRole;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
@@ -18,9 +19,12 @@ import java.util.List;
 public class ColorRoleListener extends ListenerAdapter {
     private static final Logger log = LoggerFactory.getLogger(ColorRoleListener.class);
 
+    public static final String MENU_ID = "color-menu";
+    public static final String REMOVE_BUTTON_ID = "color-remove";
+
     @Override
     public void onStringSelectInteraction(StringSelectInteractionEvent event) {
-        if (!ColorRole.MENU_ID.equals(event.getComponentId())) return;
+        if (!MENU_ID.equals(event.getComponentId())) return;
 
         var chosen = ColorRole.fromValue(event.getValues().get(0));
         if (chosen.isEmpty()) return;
@@ -30,7 +34,7 @@ public class ColorRoleListener extends ListenerAdapter {
 
     @Override
     public void onButtonInteraction(ButtonInteractionEvent event) {
-        if (!ColorRole.REMOVE_BUTTON_ID.equals(event.getComponentId())) return;
+        if (!REMOVE_BUTTON_ID.equals(event.getComponentId())) return;
 
         handle(event, null);
     }
@@ -53,7 +57,7 @@ public class ColorRoleListener extends ListenerAdapter {
                 return;
             }
 
-            ColorRole.ensureAll(guild).whenComplete((roles, error) -> {
+            ColorRoleManager.ensureAll(guild).whenComplete((roles, error) -> {
                 if (error != null) {
                     fail(hook, guild, member, error);
                     return;
