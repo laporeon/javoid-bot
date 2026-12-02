@@ -77,6 +77,8 @@ cp .env.example .env
 |----------------------|----------|----------------------------------------------------------|
 | `DISCORD_TOKEN`      | Yes      | Your Discord bot token                                   |
 | `WELCOME_CHANNEL_ID` | Yes      | ID of the text channel where welcome messages are sent   |
+| `GEMINI_API_KEY`     | No       | API key from [Google AI Studio](https://aistudio.google.com/). Without it, `/resumo` is unavailable |
+| `GEMINI_MODEL`       | No       | Gemini model used by `/resumo` (default: `gemini-3.5-flash-lite`) |
 
 Variables set in the system environment take precedence over the ones in `.env`. The bot refuses to start if a
 required variable is missing or blank.
@@ -127,6 +129,8 @@ Slash commands are registered globally when the bot starts.
 | `/ping`            | Replies with PONG!                                              |
 | `/cor`             | Sends the color panel to choose or remove your name color       |
 | `/limpar [amount]` | Removes the latest messages from the channel (server only, requires Manage Messages) |
+| `/vagas <cargo> [cidade] [estado] [modalidade] [contrato] [pcd]` | Searches the latest 5 job openings on Gupy and sends them as an ephemeral message |
+| `/resumo` | Summarizes the last 150 messages of the channel in 5–6 lines (requires the **Message Content** intent enabled in the Discord Developer Portal) |
 | `/bdia`            | Greets you with good morning/afternoon/evening (São Paulo time) plus a random message |
 | `/desmotivacional` | Your daily dose of discouragement                               |
 | `/reclamar`        | Complaints only, no solutions                                   |
