@@ -47,19 +47,20 @@ History** (`/limpar`).
 
 ### Make targets
 
-| Command         | Description                                              |
-|-----------------|----------------------------------------------------------|
-| `make help`     | Show all available commands                              |
-| `make env`      | Create `.env` from `.env.example` if missing             |
-| `make build`    | Clean and build the executable JAR                       |
-| `make compile`  | Compile the project                                      |
-| `make verify`   | Run Maven verification                                   |
-| `make clean`    | Clean Maven build artifacts                              |
-| `make run`      | Build and run the bot locally                            |
-| `make dev`      | Create `.env` if missing, then build and start the containers in the background |
-| `make down`     | Stop and remove the containers                           |
-| `make logs`     | Follow the container logs                                |
-| `make discloud` | Package the JAR + `discloud.config` into `discloud.zip`  |
+| Command                | Description                                                                                                 |
+|------------------------|-------------------------------------------------------------------------------------------------------------|
+| `make help`            | Show all available commands                                                                                 |
+| `make env`             | Create `.env` from `.env.example` if missing                                                                |
+| `make build`           | Clean and build the executable JAR                                                                          |
+| `make compile`         | Compile the project                                                                                         |
+| `make verify`          | Run Maven verification                                                                                      |
+| `make clean`           | Clean Maven build artifacts                                                                                 |
+| `make run`             | Build and run the bot locally                                                                               |
+| `make dev`             | Create `.env` if missing, then build and start the containers in the background                             |
+| `make down`            | Stop and remove the containers                                                                              |
+| `make logs`            | Follow the container logs                                                                                   |
+| `make discloud`        | Package the JAR + `discloud.config` into `discloud.zip`                                                     |
+| `make discloud-upload` | Check `DISCLOUD_TOKEN` and `DISCLOUD_APP_ID`, build the JAR, package `discloud.zip` and send it to Discloud |
 
 > Make is native on Linux and macOS. On Windows, use WSL or the Maven Wrapper commands shown below.
 
@@ -77,6 +78,8 @@ cp .env.example .env
 |----------------------|----------|----------------------------------------------------------|
 | `DISCORD_TOKEN`      | Yes      | Your Discord bot token                                   |
 | `WELCOME_CHANNEL_ID` | Yes      | ID of the text channel where welcome messages are sent   |
+| `GEMINI_API_KEY`     | No       | API key from [Google AI Studio](https://aistudio.google.com/). Without it, `/resumo` is unavailable |
+| `GEMINI_MODEL`       | No       | Gemini model used by `/resumo` (default: `gemini-3.5-flash-lite`) |
 
 Variables set in the system environment take precedence over the ones in `.env`. The bot refuses to start if a
 required variable is missing or blank.
@@ -117,6 +120,16 @@ make discloud
 
 Then upload the generated `discloud.zip` to Discloud and set the environment variables there.
 
+To update an existing Discloud app straight from the terminal, export your API token and app ID, then run the upload:
+
+```bash
+export DISCLOUD_TOKEN=<your-discloud-api-token>
+export DISCLOUD_APP_ID=<your-app-id>
+make discloud-upload
+```
+
+`make discloud-upload` checks both variables first, then builds the JAR, packages `discloud.zip` and sends it.
+
 ## Usage
 
 Slash commands are registered globally when the bot starts.
@@ -127,6 +140,8 @@ Slash commands are registered globally when the bot starts.
 | `/ping`            | Replies with PONG!                                              |
 | `/cor`             | Sends the color panel to choose or remove your name color       |
 | `/limpar [amount]` | Removes the latest messages from the channel (server only, requires Manage Messages) |
+| `/vagas <cargo> [cidade] [estado] [modalidade] [contrato] [pcd]` | Searches the latest 5 job openings on Gupy and sends them as an ephemeral message |
+| `/resumo` | Summarizes the last 150 messages of the channel in 5–6 lines (requires the **Message Content** intent enabled in the Discord Developer Portal) |
 | `/bdia`            | Greets you with good morning/afternoon/evening (São Paulo time) plus a random message |
 | `/desmotivacional` | Your daily dose of discouragement                               |
 | `/reclamar`        | Complaints only, no solutions                                   |
