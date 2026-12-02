@@ -30,7 +30,7 @@ public final class BotConfiguration {
         List<BotCommand> commands = loadCommands();
 
         JDA jda = JDABuilder.createLight(EnvironmentConfiguration.token())
-                            .enableIntents(GatewayIntent.GUILD_MEMBERS)
+                            .enableIntents(GatewayIntent.GUILD_MEMBERS, GatewayIntent.MESSAGE_CONTENT)
                             .addEventListeners(
                                     new ReadyEventListener(),
                                     new CommandListener(commands),
