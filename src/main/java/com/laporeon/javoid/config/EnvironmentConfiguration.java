@@ -16,6 +16,14 @@ public class EnvironmentConfiguration {
         return require("WELCOME_CHANNEL_ID");
     }
 
+    public static Optional<String> geminiApiKey() {
+        return get("GEMINI_API_KEY");
+    }
+
+    public static String geminiModel() {
+        return get("GEMINI_MODEL").orElse("gemini-3.5-flash-lite");
+    }
+
     public static void validate() {
         token();
         welcomeChannelId();
