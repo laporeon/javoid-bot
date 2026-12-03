@@ -7,7 +7,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public enum ColorRole {
-    ROXO("Void", 0xB32DFB),
+    ROXO("Roxo", 0xB32DFB),
     AZUL("Cobalto", 0x2554E8),
     AZUL_DODGER("Dodger", 0x1E90FF),
     LARANJA("SucoDeLarangela", 0xFFA500),
