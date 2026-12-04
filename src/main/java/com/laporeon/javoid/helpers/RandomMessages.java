@@ -154,7 +154,7 @@ public class RandomMessages {
             "Cada tentativa sua é um estudo de caso sobre fracasso."
     };
 
-    public static final String[] GOOD_MORNING_MESSAGES = {
+    public static final String[] GREETING_MESSAGES = {
             "Que hoje seu código compile de primeira e seus testes passem sem precisar de `@Disabled`.",
             "Lembre-se: café não é bebida, é dependência de runtime. ☕",
             "Hoje é um ótimo dia para fazer `git pull` antes de começar a trabalhar. Confia.",
