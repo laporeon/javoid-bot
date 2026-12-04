@@ -80,6 +80,7 @@ cp .env.example .env
 | `WELCOME_CHANNEL_ID` | Yes      | ID of the text channel where welcome messages are sent   |
 | `GEMINI_API_KEY`     | No       | API key from [Google AI Studio](https://aistudio.google.com/). Without it, `/resumo` is unavailable |
 | `GEMINI_MODEL`       | No       | Gemini model used by `/resumo` (default: `gemini-3.5-flash-lite`) |
+| `TMDB_API_KEY`       | No       | API key from [TMDB](https://www.themoviedb.org/settings/api). Without it, `/filmes` is unavailable |
 
 Variables set in the system environment take precedence over the ones in `.env`. The bot refuses to start if a
 required variable is missing or blank.
@@ -141,14 +142,12 @@ Slash commands are registered globally when the bot starts.
 | `/cor`             | Sends the color panel to choose or remove your name color       |
 | `/limpar [amount]` | Removes the latest messages from the channel (server only, requires Manage Messages) |
 | `/vagas <cargo> [cidade] [estado] [modalidade] [contrato] [pcd]` | Searches the latest 5 job openings on Gupy and sends them as an ephemeral message |
+| `/filmes <titulo>` | Searches a movie or series on TMDB (title in Portuguese or English) and sends an embed with title, summary, release year and poster |
 | `/resumo` | Summarizes the last 150 messages of the channel in 5–6 lines (requires the **Message Content** intent enabled in the Discord Developer Portal) |
-| `/bdia`            | Greets you with good morning/afternoon/evening (São Paulo time) plus a random message |
+| `/salve`           | Greets you with good morning/afternoon/evening (São Paulo time) plus a random message |
 | `/desmotivacional` | Your daily dose of discouragement                               |
 | `/reclamar`        | Complaints only, no solutions                                   |
-| `/velho` | Sends a card with a thumbnail and a link to an old message of the server (the "old people" meme) |
-| `/ola`             | The "Hello, World" few understand                               |
-| `/blockchain` | Replies with the "have you thought about creating a blockchain?" meme |
-| `/pix` | Sends a voice message (audio meme) |
+| `/memes <meme>` | Sends a meme chosen from a list. |
 
 ## License
 
