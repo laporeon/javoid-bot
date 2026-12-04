@@ -1,17 +1,15 @@
-package com.laporeon.javoid.commands.impl;
+package com.laporeon.javoid.commands.memes.impl;
 
 import com.google.auto.service.AutoService;
-import com.laporeon.javoid.commands.BotCommand;
 import com.laporeon.javoid.helpers.BundleManager;
+import com.laporeon.javoid.commands.memes.Meme;
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.dv8tion.jda.api.interactions.commands.build.Commands;
-import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
+import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
 
 import java.awt.*;
 
-@AutoService(BotCommand.class)
-public class OldCommand implements BotCommand {
+@AutoService(Meme.class)
+public class OldMeme implements Meme {
     private static final String COMMAND_NAME = "velho";
 
     @Override
@@ -20,12 +18,7 @@ public class OldCommand implements BotCommand {
     }
 
     @Override
-    public SlashCommandData getCommandData() {
-        return Commands.slash(COMMAND_NAME, BundleManager.get("old.description"));
-    }
-
-    @Override
-    public void execute(SlashCommandInteractionEvent event) {
+    public void reply(IReplyCallback event) {
         event.replyEmbeds(
                 new EmbedBuilder()
                 .setColor(Color.GRAY)
