@@ -7,12 +7,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public enum ColorRole {
-    ROXO("Roxo Void", 0xB32DFB),
-    AZUL("Azul Cobalto", 0x2554E8),
-    AZUL_CELESTE("Azul Celeste", 0x87CEFA),
+    ROXO("Roxo", 0xB32DFB),
+    AZUL("Cobalto", 0x2554E8),
+    AZUL_DODGER("Dodger", 0x1E90FF),
     LARANJA("SucoDeLarangela", 0xFFA500),
-    ROSA("Rosa Choque", 0xFF69B4),
-    VERDE("Verde Menta", 0x98FB98);
+    ROSA("Rosa", 0xFF69B4),
+    VERDE("Verde", 0x98FB98);
 
     public static final Set<String> ROLE_NAMES =
             Arrays.stream(values()).map(ColorRole::roleName).collect(Collectors.toSet());

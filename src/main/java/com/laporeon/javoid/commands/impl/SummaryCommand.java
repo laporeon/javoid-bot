@@ -38,7 +38,7 @@ public class SummaryCommand implements BotCommand {
             Não repita assuntos e não liste mensagens uma a uma.
             Cada mensagem da conversa vem no formato "<@ID>: texto". Ao citar um participante, escreva \
 sempre a menção exatamente como aparece (ex.: <@123456789>), nunca o nome em texto puro. \
-Mencione os participantes que mais contribuíram.""";
+Priorize os assuntos mais relevantes da conversa, e não quem mais falou; cite um participante apenas quando isso for importante para o tópico.""";
 
     @Override
     public String getName() {
