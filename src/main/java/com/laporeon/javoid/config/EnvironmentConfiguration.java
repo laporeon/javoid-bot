@@ -24,6 +24,10 @@ public class EnvironmentConfiguration {
         return get("GEMINI_MODEL").orElse("gemini-3.5-flash-lite");
     }
 
+    public static Optional<String> tmdbApiKey() {
+        return get("TMDB_API_KEY");
+    }
+
     public static void validate() {
         token();
         welcomeChannelId();
