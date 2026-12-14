@@ -35,7 +35,9 @@ public class MemberJoinListener extends ListenerAdapter {
             return;
         }
 
-        int memberCount = guild.getMemberCount();
+        long memberCount = guild.getMembers().stream()
+                                .filter(guildMember -> !guildMember.getUser().isBot())
+                                .count();
         String message = BundleManager.get("welcome.body", member.getAsMention(), memberCount);
 
         CompletableFuture.supplyAsync(() -> {
