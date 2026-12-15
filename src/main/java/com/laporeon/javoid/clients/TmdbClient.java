@@ -60,10 +60,10 @@ public final class TmdbClient {
 
         return searchCandidates(apiKey, queryVariants(query), 0, TitleMatcher.words(query), List.of())
                 .thenApply(candidates -> TitleMatcher.pickBest(candidates, query))
-                .thenCompose(result -> result.isEmpty()
-                        ? CompletableFuture.completedFuture(result)
-                        : fetchProviders(result.get(), apiKey).thenCombine(fetchDetails(result.get(), apiKey),
-                                (providers, details) -> Optional.of(result.get().withDetails(providers, details))));
+                .thenCompose(result -> result.map(
+                                                     title -> fetchProviders(title, apiKey).thenCombine(fetchDetails(title, apiKey),
+                                                             (providers, details) -> Optional.of(title.withDetails(providers, details))))
+                                             .orElseGet(() -> CompletableFuture.completedFuture(result)));
     }
 
     private static CompletableFuture<List<Title>> searchCandidates(String apiKey, List<String> queries, int index,
