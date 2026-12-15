@@ -1,11 +1,6 @@
 package com.laporeon.javoid.clients;
 
 import com.laporeon.javoid.exceptions.GupyException;
-import net.dv8tion.jda.api.utils.data.DataArray;
-import net.dv8tion.jda.api.utils.data.DataObject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -15,20 +10,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import net.dv8tion.jda.api.utils.data.DataArray;
+import net.dv8tion.jda.api.utils.data.DataObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class GupyClient {
     private static final Logger log = LoggerFactory.getLogger(GupyClient.class);
     private static final URI MCP_URL = URI.create("https://candidates.mcp.api.gupy.io/mcp");
-    private static final HttpClient HTTP = HttpClient.newBuilder()
-                                                     .connectTimeout(Duration.ofSeconds(10))
-                                                     .build();
+    private static final HttpClient HTTP =
+            HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
-    public record Job(String name, String url, String city, String state, String workplaceType, String type,
-                  String publishedDate) {
-    }
+    public record Job(
+            String name,
+            String url,
+            String city,
+            String state,
+            String workplaceType,
+            String type,
+            String publishedDate) {}
 
-    private GupyClient() {
-    }
+    private GupyClient() {}
 
     public static CompletableFuture<List<Job>> searchJobs(Map<String, Object> arguments) {
         DataObject args = DataObject.empty();
@@ -38,25 +40,26 @@ public final class GupyClient {
                 .put("jsonrpc", "2.0")
                 .put("id", 1)
                 .put("method", "tools/call")
-                .put("params", DataObject.empty()
-                        .put("name", "search_jobs")
-                        .put("arguments", args));
+                .put("params", DataObject.empty().put("name", "search_jobs").put("arguments", args));
 
         HttpRequest request = HttpRequest.newBuilder(MCP_URL)
-                                         .timeout(Duration.ofSeconds(30))
-                                         .header("Content-Type", "application/json")
-                                         .header("Accept", "application/json, text/event-stream")
-                                         .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
-                                         .build();
+                .timeout(Duration.ofSeconds(30))
+                .header("Content-Type", "application/json")
+                .header("Accept", "application/json, text/event-stream")
+                .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
+                .build();
 
         return HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString())
-                   .thenApply(response -> parse(response, arguments));
+                .thenApply(response -> parse(response, arguments));
     }
 
     private static List<Job> parse(HttpResponse<String> response, Map<String, Object> arguments) {
         if (response.statusCode() != 200) {
-            log.error("Gupy MCP returned HTTP {} | arguments={} | body={}",
-                    response.statusCode(), arguments, response.body());
+            log.error(
+                    "Gupy MCP returned HTTP {} | arguments={} | body={}",
+                    response.statusCode(),
+                    arguments,
+                    response.body());
             throw new GupyException("Gupy MCP returned HTTP " + response.statusCode());
         }
 
@@ -64,7 +67,10 @@ public final class GupyClient {
             DataObject rpc = DataObject.fromJson(extractJson(response.body()));
 
             if (rpc.hasKey("error")) {
-                log.error("Gupy MCP returned a JSON-RPC error | arguments={} | error={}", arguments, rpc.getObject("error"));
+                log.error(
+                        "Gupy MCP returned a JSON-RPC error | arguments={} | error={}",
+                        arguments,
+                        rpc.getObject("error"));
                 throw new GupyException("Gupy MCP returned a JSON-RPC error");
             }
 

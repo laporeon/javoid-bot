@@ -1,10 +1,5 @@
 package com.laporeon.javoid.helpers;
 
-import net.dv8tion.jda.api.utils.FileUpload;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
@@ -16,6 +11,10 @@ import java.io.InputStream;
 import java.net.URI;
 import java.net.URLConnection;
 import java.util.Random;
+import javax.imageio.ImageIO;
+import net.dv8tion.jda.api.utils.FileUpload;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class WelcomeCardGenerator {
     private static final Logger log = LoggerFactory.getLogger(WelcomeCardGenerator.class);
@@ -50,7 +49,7 @@ public class WelcomeCardGenerator {
             BufferedImage tiny = new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB);
             Graphics2D g = tiny.createGraphics();
             enableQuality(g);
-            for (int style : new int[]{Font.BOLD, Font.PLAIN}) {
+            for (int style : new int[] {Font.BOLD, Font.PLAIN}) {
                 g.setFont(new Font(Font.SANS_SERIF, style, 20));
                 g.drawString("Aa", 0, 8);
             }
@@ -90,7 +89,8 @@ public class WelcomeCardGenerator {
     }
 
     /** Draws the card and returns it ready to attach to a message. Blocking: call off the gateway thread. */
-    public static FileUpload createWelcomeCard(String displayName, String username, String avatarUrl) throws IOException {
+    public static FileUpload createWelcomeCard(String displayName, String username, String avatarUrl)
+            throws IOException {
         BufferedImage image = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = image.createGraphics();
         enableQuality(g);
@@ -110,10 +110,9 @@ public class WelcomeCardGenerator {
         g.fillRect(0, 0, WIDTH, HEIGHT);
 
         // Soft deep-purple glow behind the avatar
-        g.setPaint(new RadialGradientPaint(
-                new Point(190, HEIGHT / 2), 330f,
-                new float[]{0f, 1f},
-                new Color[]{withAlpha(DEEP, 200), withAlpha(DARK, 0)}));
+        g.setPaint(new RadialGradientPaint(new Point(190, HEIGHT / 2), 330f, new float[] {0f, 1f}, new Color[] {
+            withAlpha(DEEP, 200), withAlpha(DARK, 0)
+        }));
         g.fillRect(0, 0, WIDTH, HEIGHT);
     }
 
@@ -125,9 +124,9 @@ public class WelcomeCardGenerator {
         // from here on, units are logo units centered on (0, 0); the logo spans about -480..480 x -385..385
 
         // soft glow behind the whole logo
-        l.setPaint(new RadialGradientPaint(new Point(0, 0), 620f,
-                new float[]{0f, 0.55f, 1f},
-                new Color[]{withAlpha(INTENSE, 120), withAlpha(DEEP, 70), withAlpha(DARK, 0)}));
+        l.setPaint(new RadialGradientPaint(new Point(0, 0), 620f, new float[] {0f, 0.55f, 1f}, new Color[] {
+            withAlpha(INTENSE, 120), withAlpha(DEEP, 70), withAlpha(DARK, 0)
+        }));
         l.fill(new Ellipse2D.Double(-620, -620, 1240, 1240));
 
         drawVortexBlades(l);
@@ -149,7 +148,8 @@ public class WelcomeCardGenerator {
                 double angle = start + u * Math.PI * 1.05;
                 double radius = 125 + u * 130 + 27 * Math.sin(Math.PI * u);
                 double x = radius * Math.cos(angle), y = radius * Math.sin(angle);
-                if (i == 0) blade.moveTo(x, y); else blade.lineTo(x, y);
+                if (i == 0) blade.moveTo(x, y);
+                else blade.lineTo(x, y);
             }
             for (int i = steps; i >= 0; i--) {
                 double u = i / (double) steps;
@@ -165,16 +165,15 @@ public class WelcomeCardGenerator {
                 l.setStroke(new BasicStroke(w * 9f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 l.draw(blade);
             }
-            l.setPaint(new RadialGradientPaint(new Point(0, 0), 290f,
-                    new float[]{0.3f, 0.7f, 1f},
-                    new Color[]{withAlpha(VORTEX_GLOW, 245), withAlpha(PRIMARY, 220), withAlpha(INTENSE, 150)}));
+            l.setPaint(new RadialGradientPaint(new Point(0, 0), 290f, new float[] {0.3f, 0.7f, 1f}, new Color[] {
+                withAlpha(VORTEX_GLOW, 245), withAlpha(PRIMARY, 220), withAlpha(INTENSE, 150)
+            }));
             l.fill(blade);
         }
 
         // the dark core
-        l.setPaint(new RadialGradientPaint(new Point(0, 0), 140f,
-                new float[]{0f, 0.82f, 1f},
-                new Color[]{DARK, DARK, withAlpha(DARK, 0)}));
+        l.setPaint(new RadialGradientPaint(
+                new Point(0, 0), 140f, new float[] {0f, 0.82f, 1f}, new Color[] {DARK, DARK, withAlpha(DARK, 0)}));
         l.fill(new Ellipse2D.Double(-140, -140, 280, 280));
     }
 
@@ -205,7 +204,8 @@ public class WelcomeCardGenerator {
         brace.lineTo(-182, -300);
         brace.closePath();
 
-        Shape shape = right ? java.awt.geom.AffineTransform.getScaleInstance(-1, 1).createTransformedShape(brace) : brace;
+        Shape shape =
+                right ? java.awt.geom.AffineTransform.getScaleInstance(-1, 1).createTransformedShape(brace) : brace;
 
         // neon halo
         for (int w = 5; w >= 1; w--) {
@@ -268,9 +268,8 @@ public class WelcomeCardGenerator {
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 90));
         FontMetrics fm = g.getFontMetrics();
-        g.drawString(initial,
-                x + (size - fm.stringWidth(initial)) / 2,
-                y + (size - fm.getHeight()) / 2 + fm.getAscent());
+        g.drawString(
+                initial, x + (size - fm.stringWidth(initial)) / 2, y + (size - fm.getHeight()) / 2 + fm.getAscent());
     }
 
     /** Downloads the avatar with timeouts; null falls back to the drawn initial. */

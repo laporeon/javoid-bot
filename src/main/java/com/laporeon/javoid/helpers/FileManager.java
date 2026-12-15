@@ -1,12 +1,11 @@
 package com.laporeon.javoid.helpers;
 
-import net.dv8tion.jda.api.utils.FileUpload;
-import okhttp3.MediaType;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import net.dv8tion.jda.api.utils.FileUpload;
+import okhttp3.MediaType;
 
 public final class FileManager {
     private static final String ASSETS_PATH = "/assets/";
@@ -20,8 +19,7 @@ public final class FileManager {
         }
     }
 
-    private FileManager() {
-    }
+    private FileManager() {}
 
     public static FileUpload upload(String fileName) {
         byte[] data = CACHE.computeIfAbsent(fileName, FileManager::load);

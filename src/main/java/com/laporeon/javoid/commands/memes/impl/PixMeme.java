@@ -1,8 +1,8 @@
 package com.laporeon.javoid.commands.memes.impl;
 
 import com.google.auto.service.AutoService;
-import com.laporeon.javoid.helpers.FileManager;
 import com.laporeon.javoid.commands.memes.Meme;
+import com.laporeon.javoid.helpers.FileManager;
 import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
 
 @AutoService(Meme.class)
@@ -18,6 +18,8 @@ public class PixMeme implements Meme {
 
     @Override
     public void reply(IReplyCallback event) {
-        event.replyFiles(FileManager.voiceMessage(AUDIO_FILENAME, AUDIO_SECONDS)).setVoiceMessage(true).queue();
+        event.replyFiles(FileManager.voiceMessage(AUDIO_FILENAME, AUDIO_SECONDS))
+                .setVoiceMessage(true)
+                .queue();
     }
 }

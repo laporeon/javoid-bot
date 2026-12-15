@@ -5,16 +5,6 @@ import com.laporeon.javoid.clients.GupyClient;
 import com.laporeon.javoid.commands.BotCommand;
 import com.laporeon.javoid.helpers.BundleManager;
 import com.laporeon.javoid.helpers.enums.BrazilState;
-import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.dv8tion.jda.api.interactions.InteractionContextType;
-import net.dv8tion.jda.api.interactions.commands.Command;
-import net.dv8tion.jda.api.interactions.commands.OptionType;
-import net.dv8tion.jda.api.interactions.commands.build.Commands;
-import net.dv8tion.jda.api.interactions.commands.build.OptionData;
-import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -25,6 +15,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.interactions.InteractionContextType;
+import net.dv8tion.jda.api.interactions.commands.Command;
+import net.dv8tion.jda.api.interactions.commands.OptionType;
+import net.dv8tion.jda.api.interactions.commands.build.Commands;
+import net.dv8tion.jda.api.interactions.commands.build.OptionData;
+import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @AutoService(BotCommand.class)
 public class JobsCommand implements BotCommand {
@@ -44,8 +43,7 @@ public class JobsCommand implements BotCommand {
     private static final Map<String, String> WORKPLACE_LABELS = Map.of(
             "on-site", "Presencial",
             "hybrid", "Híbrido",
-            "remote", "Remoto"
-    );
+            "remote", "Remoto");
 
     private static final Map<String, String> TYPE_LABELS = Map.ofEntries(
             Map.entry("vacancy_type_effective", "CLT"),
@@ -60,8 +58,7 @@ public class JobsCommand implements BotCommand {
             Map.entry("vacancy_type_summer", "Estágio de verão"),
             Map.entry("vacancy_type_parter", "Parceiro"),
             Map.entry("vacancy_type_volunteer", "Voluntário"),
-            Map.entry("vacancy_type_talent_pool", "Banco de talentos")
-    );
+            Map.entry("vacancy_type_talent_pool", "Banco de talentos"));
 
     @Override
     public String getName() {
@@ -71,27 +68,30 @@ public class JobsCommand implements BotCommand {
     @Override
     public SlashCommandData getCommandData() {
         return Commands.slash(COMMAND_NAME, BundleManager.get("jobs.description"))
-                       .setContexts(InteractionContextType.GUILD)
-                       .addOptions(
-                               new OptionData(OptionType.STRING, TERM_OPTION, BundleManager.get("jobs.option.term"), true),
-                               new OptionData(OptionType.STRING, CITY_OPTION, BundleManager.get("jobs.option.city"), false),
-                               new OptionData(OptionType.STRING, STATE_OPTION, BundleManager.get("jobs.option.state"), false),
-                               new OptionData(OptionType.STRING, WORKPLACE_OPTION, BundleManager.get("jobs.option.workplace"), false)
-                                       .addChoices(
-                                               new Command.Choice("Presencial", "on-site"),
-                                               new Command.Choice("Híbrido", "hybrid"),
-                                               new Command.Choice("Remoto", "remote")),
-                               new OptionData(OptionType.STRING, TYPE_OPTION, BundleManager.get("jobs.option.type"), false)
-                                       .addChoices(
-                                               new Command.Choice("CLT", "vacancy_type_effective"),
-                                               new Command.Choice("PJ", "vacancy_legal_entity"),
-                                               new Command.Choice("Estágio", "vacancy_type_internship"),
-                                               new Command.Choice("Aprendiz", "vacancy_type_apprentice"),
-                                               new Command.Choice("Trainee", "vacancy_type_trainee"),
-                                               new Command.Choice("Temporário", "vacancy_type_temporary"),
-                                               new Command.Choice("Freelancer", "vacancy_type_freelancer")),
-                               new OptionData(OptionType.BOOLEAN, PWD_OPTION, BundleManager.get("jobs.option.pwd"), false)
-                       );
+                .setContexts(InteractionContextType.GUILD)
+                .addOptions(
+                        new OptionData(OptionType.STRING, TERM_OPTION, BundleManager.get("jobs.option.term"), true),
+                        new OptionData(OptionType.STRING, CITY_OPTION, BundleManager.get("jobs.option.city"), false),
+                        new OptionData(OptionType.STRING, STATE_OPTION, BundleManager.get("jobs.option.state"), false),
+                        new OptionData(
+                                        OptionType.STRING,
+                                        WORKPLACE_OPTION,
+                                        BundleManager.get("jobs.option.workplace"),
+                                        false)
+                                .addChoices(
+                                        new Command.Choice("Presencial", "on-site"),
+                                        new Command.Choice("Híbrido", "hybrid"),
+                                        new Command.Choice("Remoto", "remote")),
+                        new OptionData(OptionType.STRING, TYPE_OPTION, BundleManager.get("jobs.option.type"), false)
+                                .addChoices(
+                                        new Command.Choice("CLT", "vacancy_type_effective"),
+                                        new Command.Choice("PJ", "vacancy_legal_entity"),
+                                        new Command.Choice("Estágio", "vacancy_type_internship"),
+                                        new Command.Choice("Aprendiz", "vacancy_type_apprentice"),
+                                        new Command.Choice("Trainee", "vacancy_type_trainee"),
+                                        new Command.Choice("Temporário", "vacancy_type_temporary"),
+                                        new Command.Choice("Freelancer", "vacancy_type_freelancer")),
+                        new OptionData(OptionType.BOOLEAN, PWD_OPTION, BundleManager.get("jobs.option.pwd"), false));
     }
 
     @Override
@@ -100,23 +100,31 @@ public class JobsCommand implements BotCommand {
 
         event.deferReply(true).queue();
         GupyClient.searchJobs(arguments)
-                  .thenAccept(jobs -> {
-                      if (jobs.isEmpty()) {
-                          event.getHook().sendMessage(BundleManager.get("jobs.empty")).queue();
-                          return;
-                      }
-                      event.getHook().sendMessage(toMessage(jobs, describeFilters(event))).queue();
-                  })
-                  .exceptionally(failure -> {
-                      log.error("Failed to search jobs | requested by userId={} | guildId={} | channelId={} | arguments={}",
-                              event.getUser().getIdLong(),
-                              event.getGuild().getIdLong(),
-                              event.getChannelIdLong(),
-                              arguments,
-                              failure);
-                      event.getHook().sendMessage(BundleManager.get("jobs.failure")).setEphemeral(true).queue();
-                      return null;
-                  });
+                .thenAccept(jobs -> {
+                    if (jobs.isEmpty()) {
+                        event.getHook()
+                                .sendMessage(BundleManager.get("jobs.empty"))
+                                .queue();
+                        return;
+                    }
+                    event.getHook()
+                            .sendMessage(toMessage(jobs, describeFilters(event)))
+                            .queue();
+                })
+                .exceptionally(failure -> {
+                    log.error(
+                            "Failed to search jobs | requested by userId={} | guildId={} | channelId={} | arguments={}",
+                            event.getUser().getIdLong(),
+                            event.getGuild().getIdLong(),
+                            event.getChannelIdLong(),
+                            arguments,
+                            failure);
+                    event.getHook()
+                            .sendMessage(BundleManager.get("jobs.failure"))
+                            .setEphemeral(true)
+                            .queue();
+                    return null;
+                });
     }
 
     private Map<String, Object> buildArguments(SlashCommandInteractionEvent event) {
@@ -137,12 +145,18 @@ public class JobsCommand implements BotCommand {
         return arguments;
     }
 
-    private void putIfPresent(SlashCommandInteractionEvent event, String option, String key,
-                              Map<String, Object> arguments, boolean isState) {
+    private void putIfPresent(
+            SlashCommandInteractionEvent event,
+            String option,
+            String key,
+            Map<String, Object> arguments,
+            boolean isState) {
         if (event.getOption(option) == null) return;
         String value = event.getOption(option).getAsString().trim();
         if (value.isEmpty()) return;
-        arguments.put(key, isState ? BrazilState.find(value).map(BrazilState::fullName).orElse(value) : value);
+        arguments.put(
+                key,
+                isState ? BrazilState.find(value).map(BrazilState::fullName).orElse(value) : value);
     }
 
     private String describeFilters(SlashCommandInteractionEvent event) {
@@ -158,8 +172,8 @@ public class JobsCommand implements BotCommand {
         return String.join(" | ", filters);
     }
 
-    private void addFilter(List<String> filters, SlashCommandInteractionEvent event, String option,
-                           Function<String, String> display) {
+    private void addFilter(
+            List<String> filters, SlashCommandInteractionEvent event, String option, Function<String, String> display) {
         if (event.getOption(option) == null) return;
         String value = event.getOption(option).getAsString().trim();
         if (!value.isEmpty()) {
@@ -168,33 +182,36 @@ public class JobsCommand implements BotCommand {
     }
 
     private String toMessage(List<GupyClient.Job> jobs, String filters) {
-        String bullets = jobs.stream()
-                             .map(this::toBullet)
-                             .collect(Collectors.joining("\n\n"));
+        String bullets = jobs.stream().map(this::toBullet).collect(Collectors.joining("\n\n"));
 
-        String message = BundleManager.get("jobs.title", jobs.size()) + "\n\n" + bullets
-                + "\n\n" + BundleManager.get("jobs.filters", filters);
+        String message = BundleManager.get("jobs.title", jobs.size()) + "\n\n" + bullets + "\n\n"
+                + BundleManager.get("jobs.filters", filters);
         return message.length() > MAX_MESSAGE_LENGTH ? message.substring(0, MAX_MESSAGE_LENGTH) : message;
     }
 
     private String toBullet(GupyClient.Job job) {
         String notInformed = BundleManager.get("jobs.not-informed");
-        String name = job.name().isBlank() ? notInformed : job.name().replace("[", "(").replace("]", ")");
+        String name = job.name().isBlank()
+                ? notInformed
+                : job.name().replace("[", "(").replace("]", ")");
         String heading = job.url() == null || job.url().isBlank() ? name : "[" + name + "](<" + job.url() + ">)";
 
         return "- " + heading + "\n"
-                + "  " + BundleManager.get("jobs.details",
-                location(job, notInformed),
-                WORKPLACE_LABELS.getOrDefault(job.workplaceType(), notInformed),
-                TYPE_LABELS.getOrDefault(job.type(), notInformed),
-                formatDate(job.publishedDate(), notInformed));
+                + "  "
+                + BundleManager.get(
+                        "jobs.details",
+                        location(job, notInformed),
+                        WORKPLACE_LABELS.getOrDefault(job.workplaceType(), notInformed),
+                        TYPE_LABELS.getOrDefault(job.type(), notInformed),
+                        formatDate(job.publishedDate(), notInformed));
     }
 
     private String location(GupyClient.Job job, String fallback) {
         if (job.city() == null || job.city().isBlank()) return fallback;
-        return BrazilState.find(job.state()).map(BrazilState::uf)
-                           .map(uf -> job.city() + "/" + uf)
-                           .orElse(job.city());
+        return BrazilState.find(job.state())
+                .map(BrazilState::uf)
+                .map(uf -> job.city() + "/" + uf)
+                .orElse(job.city());
     }
 
     private String formatDate(String publishedDate, String fallback) {

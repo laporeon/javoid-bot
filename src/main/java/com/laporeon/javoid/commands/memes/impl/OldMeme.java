@@ -1,12 +1,11 @@
 package com.laporeon.javoid.commands.memes.impl;
 
 import com.google.auto.service.AutoService;
-import com.laporeon.javoid.helpers.BundleManager;
 import com.laporeon.javoid.commands.memes.Meme;
+import com.laporeon.javoid.helpers.BundleManager;
+import java.awt.*;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
-
-import java.awt.*;
 
 @AutoService(Meme.class)
 public class OldMeme implements Meme {
@@ -19,12 +18,12 @@ public class OldMeme implements Meme {
 
     @Override
     public void reply(IReplyCallback event) {
-        event.replyEmbeds(
-                new EmbedBuilder()
-                .setColor(Color.GRAY)
-                .setTitle(BundleManager.get("old.title"))
-                .setThumbnail(BundleManager.get("old.imageUrl"))
-                .setDescription(BundleManager.get("old.body")).build()
-        ).queue();
+        event.replyEmbeds(new EmbedBuilder()
+                        .setColor(Color.GRAY)
+                        .setTitle(BundleManager.get("old.title"))
+                        .setThumbnail(BundleManager.get("old.imageUrl"))
+                        .setDescription(BundleManager.get("old.body"))
+                        .build())
+                .queue();
     }
 }

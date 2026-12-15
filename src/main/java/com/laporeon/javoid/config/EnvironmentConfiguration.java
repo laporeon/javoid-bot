@@ -2,7 +2,6 @@ package com.laporeon.javoid.config;
 
 import com.laporeon.javoid.exceptions.ConfigurationException;
 import io.github.cdimascio.dotenv.Dotenv;
-
 import java.util.Optional;
 
 public class EnvironmentConfiguration {
@@ -34,17 +33,15 @@ public class EnvironmentConfiguration {
     }
 
     private static String require(String key) {
-        return get(key)
-                .filter(value -> !value.isBlank())
+        return get(key).filter(value -> !value.isBlank())
                 .orElseThrow(() -> new ConfigurationException(
-                        "Required environment variable '%s' is missing or blank.".formatted(key)
-                ));
+                        "Required environment variable '%s' is missing or blank.".formatted(key)));
     }
 
     private static Optional<String> get(String key) {
         return Optional.ofNullable(System.getenv(key))
-                       .filter(value -> !value.isBlank())
-                       .or(() -> Optional.ofNullable(ENV.get(key)))
-                       .filter(value -> !value.isBlank());
+                .filter(value -> !value.isBlank())
+                .or(() -> Optional.ofNullable(ENV.get(key)))
+                .filter(value -> !value.isBlank());
     }
 }
