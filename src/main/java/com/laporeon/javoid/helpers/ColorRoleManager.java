@@ -1,15 +1,14 @@
 package com.laporeon.javoid.helpers;
 
 import com.laporeon.javoid.helpers.enums.ColorRole;
-import net.dv8tion.jda.api.entities.Guild;
-import net.dv8tion.jda.api.entities.Role;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Role;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class ColorRoleManager {
     private static final Logger log = LoggerFactory.getLogger(ColorRoleManager.class);
@@ -19,8 +18,7 @@ public final class ColorRoleManager {
         return t;
     });
 
-    private ColorRoleManager() {
-    }
+    private ColorRoleManager() {}
 
     /**
      * Returns the guild's color roles in enum order, creating the missing ones, and keeps all of them
@@ -39,9 +37,15 @@ public final class ColorRoleManager {
         Role[] roles = new Role[ColorRole.values().length];
 
         for (ColorRole color : ColorRole.values()) {
-            Role role = guild.getRolesByName(color.roleName(), false).stream().findFirst().orElse(null);
+            Role role = guild.getRolesByName(color.roleName(), false).stream()
+                    .findFirst()
+                    .orElse(null);
             if (role == null) {
-                role = guild.createRole().setName(color.roleName()).setColor(color.color()).setPermissions(0L).complete();
+                role = guild.createRole()
+                        .setName(color.roleName())
+                        .setColor(color.color())
+                        .setPermissions(0L)
+                        .complete();
                 awaitCached(guild, role);
                 created = true;
             }

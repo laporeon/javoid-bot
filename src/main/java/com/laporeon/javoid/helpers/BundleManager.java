@@ -7,8 +7,7 @@ import java.util.ResourceBundle;
 public final class BundleManager {
     private static final ResourceBundle BUNDLE = ResourceBundle.getBundle("messages", Locale.ROOT);
 
-    private BundleManager() {
-    }
+    private BundleManager() {}
 
     public static String get(String key, Object... args) {
         String pattern = BUNDLE.getString(key);

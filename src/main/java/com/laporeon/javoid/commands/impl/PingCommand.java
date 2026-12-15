@@ -20,7 +20,7 @@ public class PingCommand implements BotCommand {
     public SlashCommandData getCommandData() {
         return Commands.slash(COMMAND_NAME, BundleManager.get("ping.description"));
     }
-    
+
     @Override
     public void execute(SlashCommandInteractionEvent event) {
         event.reply(BundleManager.get("ping.reply")).queue();

@@ -3,11 +3,6 @@ package com.laporeon.javoid.clients;
 import com.laporeon.javoid.config.EnvironmentConfiguration;
 import com.laporeon.javoid.exceptions.TmdbException;
 import com.laporeon.javoid.helpers.TitleMatcher;
-import net.dv8tion.jda.api.utils.data.DataArray;
-import net.dv8tion.jda.api.utils.data.DataObject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -21,26 +16,51 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import net.dv8tion.jda.api.utils.data.DataArray;
+import net.dv8tion.jda.api.utils.data.DataObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class TmdbClient {
     private static final Logger log = LoggerFactory.getLogger(TmdbClient.class);
-    private static final String SEARCH_ENDPOINT = "https://api.themoviedb.org/3/search/multi?api_key=%s&language=pt-BR&include_adult=false&query=%s";
+    private static final String SEARCH_ENDPOINT =
+            "https://api.themoviedb.org/3/search/multi?api_key=%s&language=pt-BR&include_adult=false&query=%s";
     private static final int MAX_QUERY_VARIANTS = 6;
     private static final String PROVIDERS_ENDPOINT = "https://api.themoviedb.org/3/%s/%d/watch/providers?api_key=%s";
     private static final String DETAILS_ENDPOINT = "https://api.themoviedb.org/3/%s/%d?api_key=%s";
     private static final String PAGE_URL = "https://www.themoviedb.org/%s/%d";
     private static final String PROVIDERS_COUNTRY = "BR";
     private static final String IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
-    private static final HttpClient HTTP = HttpClient.newBuilder()
-                                                     .connectTimeout(Duration.ofSeconds(10))
-                                                     .build();
+    private static final HttpClient HTTP =
+            HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
-    public record Title(long id, boolean series, String title, String originalTitle, String overview, String releaseDate, String posterUrl,
-                        String url, List<String> providers, int runtimeMinutes, int episodeCount,
-                        String status) {
+    public record Title(
+            long id,
+            boolean series,
+            String title,
+            String originalTitle,
+            String overview,
+            String releaseDate,
+            String posterUrl,
+            String url,
+            List<String> providers,
+            int runtimeMinutes,
+            int episodeCount,
+            String status) {
         Title withDetails(List<String> providers, Details details) {
-            return new Title(id, series, title, originalTitle, overview, releaseDate, posterUrl, url, providers,
-                    series ? 0 : details.size(), series ? details.size() : 0, details.status());
+            return new Title(
+                    id,
+                    series,
+                    title,
+                    originalTitle,
+                    overview,
+                    releaseDate,
+                    posterUrl,
+                    url,
+                    providers,
+                    series ? 0 : details.size(),
+                    series ? details.size() : 0,
+                    details.status());
         }
     }
 
@@ -48,8 +68,7 @@ public final class TmdbClient {
         static final Details UNKNOWN = new Details(0, null);
     }
 
-    private TmdbClient() {
-    }
+    private TmdbClient() {}
 
     public static CompletableFuture<Optional<Title>> search(String query) {
         String apiKey = EnvironmentConfiguration.tmdbApiKey().orElse(null);
@@ -60,20 +79,21 @@ public final class TmdbClient {
 
         return searchCandidates(apiKey, queryVariants(query), 0, TitleMatcher.words(query), List.of())
                 .thenApply(candidates -> TitleMatcher.pickBest(candidates, query))
-                .thenCompose(result -> result.map(
-                                                     title -> fetchProviders(title, apiKey).thenCombine(fetchDetails(title, apiKey),
-                                                             (providers, details) -> Optional.of(title.withDetails(providers, details))))
-                                             .orElseGet(() -> CompletableFuture.completedFuture(result)));
+                .thenCompose(result -> result.map(title -> fetchProviders(title, apiKey)
+                                .thenCombine(
+                                        fetchDetails(title, apiKey),
+                                        (providers, details) -> Optional.of(title.withDetails(providers, details))))
+                        .orElseGet(() -> CompletableFuture.completedFuture(result)));
     }
 
-    private static CompletableFuture<List<Title>> searchCandidates(String apiKey, List<String> queries, int index,
-                                                                   Set<String> queryWords, List<Title> found) {
+    private static CompletableFuture<List<Title>> searchCandidates(
+            String apiKey, List<String> queries, int index, Set<String> queryWords, List<Title> found) {
         if (index >= queries.size()) return CompletableFuture.completedFuture(found);
 
         String query = queries.get(index);
         return send(SEARCH_ENDPOINT.formatted(
-                URLEncoder.encode(apiKey, StandardCharsets.UTF_8),
-                URLEncoder.encode(query, StandardCharsets.UTF_8)))
+                        URLEncoder.encode(apiKey, StandardCharsets.UTF_8),
+                        URLEncoder.encode(query, StandardCharsets.UTF_8)))
                 .thenApply(response -> parse(response, query))
                 .thenCompose(candidates -> {
                     List<Title> merged = new ArrayList<>(found);
@@ -98,16 +118,16 @@ public final class TmdbClient {
 
     private static CompletableFuture<HttpResponse<String>> send(String url) {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                                         .timeout(Duration.ofSeconds(15))
-                                         .header("Accept", "application/json")
-                                         .GET()
-                                         .build();
+                .timeout(Duration.ofSeconds(15))
+                .header("Accept", "application/json")
+                .GET()
+                .build();
         return HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString());
     }
 
     private static CompletableFuture<Details> fetchDetails(Title title, String apiKey) {
-        String url = DETAILS_ENDPOINT.formatted(title.series() ? "tv" : "movie", title.id(),
-                URLEncoder.encode(apiKey, StandardCharsets.UTF_8));
+        String url = DETAILS_ENDPOINT.formatted(
+                title.series() ? "tv" : "movie", title.id(), URLEncoder.encode(apiKey, StandardCharsets.UTF_8));
         return send(url)
                 .thenApply(response -> {
                     if (response.statusCode() != 200) {
@@ -115,7 +135,8 @@ public final class TmdbClient {
                         return Details.UNKNOWN;
                     }
                     DataObject json = DataObject.fromJson(response.body());
-                    return new Details(json.getInt(title.series() ? "number_of_episodes" : "runtime", 0),
+                    return new Details(
+                            json.getInt(title.series() ? "number_of_episodes" : "runtime", 0),
                             json.getString("status", null));
                 })
                 .exceptionally(failure -> {
@@ -125,15 +146,13 @@ public final class TmdbClient {
     }
 
     private static CompletableFuture<List<String>> fetchProviders(Title title, String apiKey) {
-        String url = PROVIDERS_ENDPOINT.formatted(title.series() ? "tv" : "movie", title.id(),
-                URLEncoder.encode(apiKey, StandardCharsets.UTF_8));
+        String url = PROVIDERS_ENDPOINT.formatted(
+                title.series() ? "tv" : "movie", title.id(), URLEncoder.encode(apiKey, StandardCharsets.UTF_8));
 
-        return send(url)
-                .thenApply(response -> parseProviders(response, title))
-                .exceptionally(failure -> {
-                    log.warn("Failed to fetch TMDB watch providers | id={}", title.id(), failure);
-                    return List.of();
-                });
+        return send(url).thenApply(response -> parseProviders(response, title)).exceptionally(failure -> {
+            log.warn("Failed to fetch TMDB watch providers | id={}", title.id(), failure);
+            return List.of();
+        });
     }
 
     private static List<String> parseProviders(HttpResponse<String> response, Title title) {
@@ -143,9 +162,9 @@ public final class TmdbClient {
         }
 
         DataObject country = DataObject.fromJson(response.body())
-                                       .optObject("results")
-                                       .flatMap(results -> results.optObject(PROVIDERS_COUNTRY))
-                                       .orElse(null);
+                .optObject("results")
+                .flatMap(results -> results.optObject(PROVIDERS_COUNTRY))
+                .orElse(null);
         if (country == null) return List.of();
 
         DataArray flatrate = country.optArray("flatrate").orElse(null);

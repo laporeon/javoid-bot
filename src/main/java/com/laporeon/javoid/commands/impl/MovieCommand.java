@@ -5,6 +5,9 @@ import com.laporeon.javoid.clients.TmdbClient;
 import com.laporeon.javoid.commands.BotCommand;
 import com.laporeon.javoid.helpers.BundleManager;
 import com.laporeon.javoid.helpers.enums.ColorRole;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
@@ -14,10 +17,6 @@ import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 
 @AutoService(BotCommand.class)
 public class MovieCommand implements BotCommand {
@@ -30,8 +29,7 @@ public class MovieCommand implements BotCommand {
             "Canceled", "movies.status.canceled",
             "In Production", "movies.status.in-production",
             "Planned", "movies.status.planned",
-            "Pilot", "movies.status.pilot"
-    );
+            "Pilot", "movies.status.pilot");
     private static final int MAX_SUMMARY_LENGTH = 3500;
 
     @Override
@@ -42,8 +40,8 @@ public class MovieCommand implements BotCommand {
     @Override
     public SlashCommandData getCommandData() {
         return Commands.slash(COMMAND_NAME, BundleManager.get("movies.description"))
-                       .setContexts(InteractionContextType.GUILD)
-                       .addOption(OptionType.STRING, TITLE_OPTION, BundleManager.get("movies.option.title"), true);
+                .setContexts(InteractionContextType.GUILD)
+                .addOption(OptionType.STRING, TITLE_OPTION, BundleManager.get("movies.option.title"), true);
     }
 
     @Override
@@ -52,23 +50,30 @@ public class MovieCommand implements BotCommand {
 
         event.deferReply().queue();
         TmdbClient.search(query)
-                  .thenAccept(result -> {
-                      if (result.isEmpty()) {
-                          event.getHook().sendMessage(BundleManager.get("movies.empty", query)).setEphemeral(true).queue();
-                          return;
-                      }
-                      event.getHook().sendMessageEmbeds(toEmbed(result.get())).queue();
-                  })
-                  .exceptionally(failure -> {
-                      log.error("Failed to search movie | requested by userId={} | guildId={} | channelId={} | query={}",
-                              event.getUser().getIdLong(),
-                              event.getGuild().getIdLong(),
-                              event.getChannelIdLong(),
-                              query,
-                              failure);
-                      event.getHook().sendMessage(BundleManager.get("movies.failure", query)).setEphemeral(true).queue();
-                      return null;
-                  });
+                .thenAccept(result -> {
+                    if (result.isEmpty()) {
+                        event.getHook()
+                                .sendMessage(BundleManager.get("movies.empty", query))
+                                .setEphemeral(true)
+                                .queue();
+                        return;
+                    }
+                    event.getHook().sendMessageEmbeds(toEmbed(result.get())).queue();
+                })
+                .exceptionally(failure -> {
+                    log.error(
+                            "Failed to search movie | requested by userId={} | guildId={} | channelId={} | query={}",
+                            event.getUser().getIdLong(),
+                            event.getGuild().getIdLong(),
+                            event.getChannelIdLong(),
+                            query,
+                            failure);
+                    event.getHook()
+                            .sendMessage(BundleManager.get("movies.failure", query))
+                            .setEphemeral(true)
+                            .queue();
+                    return null;
+                });
     }
 
     private MessageEmbed toEmbed(TmdbClient.Title title) {
@@ -97,7 +102,8 @@ public class MovieCommand implements BotCommand {
         }
         if (title.series()) {
             if (title.episodeCount() > 0) {
-                parts.add(BundleManager.get(title.episodeCount() == 1 ? "movies.episodes.one" : "movies.episodes.many",
+                parts.add(BundleManager.get(
+                        title.episodeCount() == 1 ? "movies.episodes.one" : "movies.episodes.many",
                         title.episodeCount()));
             }
             if (title.status() != null && STATUS_KEYS.containsKey(title.status())) {

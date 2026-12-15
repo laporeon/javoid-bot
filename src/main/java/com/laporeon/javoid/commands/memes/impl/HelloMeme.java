@@ -1,8 +1,8 @@
 package com.laporeon.javoid.commands.memes.impl;
 
 import com.google.auto.service.AutoService;
-import com.laporeon.javoid.helpers.BundleManager;
 import com.laporeon.javoid.commands.memes.Meme;
+import com.laporeon.javoid.helpers.BundleManager;
 import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
 
 @AutoService(Meme.class)

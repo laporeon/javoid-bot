@@ -4,12 +4,11 @@ import com.google.auto.service.AutoService;
 import com.laporeon.javoid.commands.BotCommand;
 import com.laporeon.javoid.helpers.BundleManager;
 import com.laporeon.javoid.helpers.RandomMessages;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
-
-import java.time.LocalTime;
-import java.time.ZoneId;
 
 @AutoService(BotCommand.class)
 public class GreetingCommand implements BotCommand {
@@ -25,11 +24,12 @@ public class GreetingCommand implements BotCommand {
     public SlashCommandData getCommandData() {
         return Commands.slash(COMMAND_NAME, BundleManager.get("greeting.description"));
     }
-    
+
     @Override
     public void execute(SlashCommandInteractionEvent event) {
         String message = RandomMessages.generateMessage(RandomMessages.GREETING_MESSAGES);
-        event.reply(BundleManager.get(bodyKey(LocalTime.now(SAO_PAULO)), message)).queue();
+        event.reply(BundleManager.get(bodyKey(LocalTime.now(SAO_PAULO)), message))
+                .queue();
     }
 
     private static String bodyKey(LocalTime now) {
