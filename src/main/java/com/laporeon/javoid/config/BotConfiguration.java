@@ -12,6 +12,8 @@ import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import net.dv8tion.jda.api.requests.GatewayIntent;
+import net.dv8tion.jda.api.utils.ChunkingFilter;
+import net.dv8tion.jda.api.utils.MemberCachePolicy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,6 +33,8 @@ public final class BotConfiguration {
 
         JDA jda = JDABuilder.createLight(EnvironmentConfiguration.token())
                             .enableIntents(GatewayIntent.GUILD_MEMBERS, GatewayIntent.MESSAGE_CONTENT)
+                            .setMemberCachePolicy(MemberCachePolicy.ALL)
+                            .setChunkingFilter(ChunkingFilter.ALL)
                             .addEventListeners(
                                     new ReadyEventListener(),
                                     new CommandListener(commands),
