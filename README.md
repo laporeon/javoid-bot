@@ -11,8 +11,8 @@
 - [About](#about)
 - [Requirements](#requirements)
 - [Getting Started](#getting-started)
-  - [1. Configure your environment](#1-configure-your-environment)
-  - [2. Build and run](#2-build-and-run)
+    - [1. Configure your environment](#1-configure-your-environment)
+    - [2. Build and run](#2-build-and-run)
 - [Usage](#usage)
 
 ## About
@@ -61,6 +61,9 @@ History** (`/limpar`).
 | `make logs`            | Follow the container logs                                                                                   |
 | `make discloud`        | Package the JAR + `discloud.config` into `discloud.zip`                                                     |
 | `make discloud-upload` | Check `DISCLOUD_TOKEN` and `DISCLOUD_APP_ID`, build the JAR, package `discloud.zip` and send it to Discloud |
+| `make format`          | Format the code with Spotless                                                                               |
+| `make format-check`    | Check formatting without changing files                                                                     |
+| `make hooks`           | Install the git hooks (`core.hooksPath` → `.githooks`)                                                      |
 
 > Make is native on Linux and macOS. On Windows, use WSL or the Maven Wrapper commands shown below.
 
@@ -74,13 +77,13 @@ Create a `.env` file in the project root (or run `make env`) based on `.env.exam
 cp .env.example .env
 ```
 
-| Variable             | Required | Description                                              |
-|----------------------|----------|----------------------------------------------------------|
-| `DISCORD_TOKEN`      | Yes      | Your Discord bot token                                   |
-| `WELCOME_CHANNEL_ID` | Yes      | ID of the text channel where welcome messages are sent   |
+| Variable             | Required | Description                                                                                         |
+|----------------------|----------|-----------------------------------------------------------------------------------------------------|
+| `DISCORD_TOKEN`      | Yes      | Your Discord bot token                                                                              |
+| `WELCOME_CHANNEL_ID` | Yes      | ID of the text channel where welcome messages are sent                                              |
 | `GEMINI_API_KEY`     | No       | API key from [Google AI Studio](https://aistudio.google.com/). Without it, `/resumo` is unavailable |
-| `GEMINI_MODEL`       | No       | Gemini model used by `/resumo` (default: `gemini-3.5-flash-lite`) |
-| `TMDB_API_KEY`       | No       | API key from [TMDB](https://www.themoviedb.org/settings/api). Without it, `/filmes` is unavailable |
+| `GEMINI_MODEL`       | No       | Gemini model used by `/resumo` (default: `gemini-3.5-flash-lite`)                                   |
+| `TMDB_API_KEY`       | No       | API key from [TMDB](https://www.themoviedb.org/settings/api). Without it, `/filmes` is unavailable  |
 
 Variables set in the system environment take precedence over the ones in `.env`. The bot refuses to start if a
 required variable is missing or blank.
@@ -135,19 +138,36 @@ make discloud-upload
 
 Slash commands are registered globally when the bot starts.
 
-| Command            | Description                                                     |
-|--------------------|-----------------------------------------------------------------|
-| `/ajuda`           | Lists the available commands                                    |
-| `/ping`            | Replies with PONG!                                              |
-| `/cor`             | Sends the color panel to choose or remove your name color       |
-| `/limpar [amount]` | Removes the latest messages from the channel (server only, requires Manage Messages) |
-| `/vagas <cargo> [cidade] [estado] [modalidade] [contrato] [pcd]` | Searches the latest 5 job openings on Gupy and sends them as an ephemeral message |
-| `/filmes <titulo>` | Searches a movie or series on TMDB (title in Portuguese or English) and sends an embed with title, summary, release year and poster |
-| `/resumo` | Summarizes the last 150 messages of the channel in 5–6 lines (requires the **Message Content** intent enabled in the Discord Developer Portal) |
-| `/salve`           | Greets you with good morning/afternoon/evening (São Paulo time) plus a random message |
-| `/desmotivacional` | Your daily dose of discouragement                               |
-| `/reclamar`        | Complaints only, no solutions                                   |
-| `/memes <meme>` | Sends a meme chosen from a list. |
+| Command                                                          | Description                                                                                                                                    |
+|------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| `/ajuda`                                                         | Lists the available commands                                                                                                                   |
+| `/ping`                                                          | Replies with PONG!                                                                                                                             |
+| `/cor`                                                           | Sends the color panel to choose or remove your name color                                                                                      |
+| `/limpar [amount]`                                               | Removes the latest messages from the channel (server only, requires Manage Messages)                                                           |
+| `/vagas <cargo> [cidade] [estado] [modalidade] [contrato] [pcd]` | Searches the latest 5 job openings on Gupy and sends them as an ephemeral message                                                              |
+| `/filmes <titulo>`                                               | Searches a movie or series on TMDB (title in Portuguese or English) and sends an embed with title, summary, release year and poster            |
+| `/resumo`                                                        | Summarizes the last 150 messages of the channel in 5–6 lines (requires the **Message Content** intent enabled in the Discord Developer Portal) |
+| `/salve`                                                         | Greets you with good morning/afternoon/evening (São Paulo time) plus a random message                                                          |
+| `/desmotivacional`                                               | Your daily dose of discouragement                                                                                                              |
+| `/reclamar`                                                      | Complaints only, no solutions                                                                                                                  |
+| `/memes <meme>`                                                  | Sends a meme chosen from a list.                                                                                                               |
+
+## Code Style and Git Hooks
+
+Formatting is enforced by [Spotless](https://github.com/diffplug/spotless) with Palantir Java Format.
+
+```bash
+./mvnw spotless:apply   # format
+./mvnw spotless:check   # verify only
+```
+
+The hooks live in `.githooks/` and are enabled automatically (`git config core.hooksPath .githooks`) the first time
+Maven runs inside a git checkout (`./mvnw initialize`, or `make hooks`).
+
+- **`pre-commit`**: runs `spotless:check` when Java/POM files are staged.
+- **`pre-push`**: runs `spotless:check` and `./mvnw verify` for the whole project.
+
+Bypass in exceptional cases with `--no-verify`, or disable the automatic setup with `-Dskip.git.hooks=true`.
 
 ## License
 

@@ -19,6 +19,9 @@
         <exec.maven.plugin.version>3.6.4</exec.maven.plugin.version>
         <auto.service.version>1.1.1</auto.service.version>
         <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
+        <spotless.maven.plugin.version>2.46.1</spotless.maven.plugin.version>
+        <palantir.java.format.version>2.50.0</palantir.java.format.version>
+        <skip.git.hooks>false</skip.git.hooks>
     </properties>
 
     <dependencies>
@@ -108,7 +111,66 @@
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless.maven.plugin.version}</version>
+                <configuration>
+                    <java>
+                        <includes>
+                            <include>src/main/java/**/*.java</include>
+                            <include>src/test/java/**/*.java</include>
+                        </includes>
+                        <palantirJavaFormat>
+                            <version>${palantir.java.format.version}</version>
+                        </palantirJavaFormat>
+                        <removeUnusedImports/>
+                        <trimTrailingWhitespace/>
+                        <endWithNewline/>
+                    </java>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Points git at the versioned .githooks folder. Only active in a git checkout
+             (e.g. not in the Docker build) and can be disabled with -Dskip.git.hooks=true. -->
+        <profile>
+            <id>git-hooks</id>
+            <activation>
+                <file>
+                    <exists>${project.basedir}/.git</exists>
+                </file>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>${exec.maven.plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>setup-git-hooks</id>
+                                <phase>initialize</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>git</executable>
+                                    <arguments>
+                                        <argument>config</argument>
+                                        <argument>core.hooksPath</argument>
+                                        <argument>.githooks</argument>
+                                    </arguments>
+                                    <skip>${skip.git.hooks}</skip>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 
 </project>

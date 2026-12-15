@@ -1,0 +1,35 @@
+#!/bin/sh
+# Pre-push: validates the whole project (Spotless + compile + tests) before sending to the remote.
+# Skip in emergencies with: git push --no-verify
+
+ZERO_SHA="0000000000000000000000000000000000000000"
+SHOULD_VALIDATE=false
+
+# stdin: <local ref> <local sha> <remote ref> <remote sha> — ignore pure branch deletions.
+while read -r _ LOCAL_SHA _ _; do
+    if [ "$LOCAL_SHA" != "$ZERO_SHA" ]; then
+        SHOULD_VALIDATE=true
+    fi
+done
+
+if [ "$SHOULD_VALIDATE" = false ]; then
+    echo "pre-push: branch deletion detected. Skipping validations."
+    exit 0
+fi
+
+echo "pre-push: checking formatting (Spotless)..."
+if ! ./mvnw spotless:check -q -Dskip.git.hooks=true --no-transfer-progress; then
+    echo ""
+    echo "ERROR: formatting violations found. Run ./mvnw spotless:apply, commit and push again."
+    exit 1
+fi
+
+echo "pre-push: running build and tests (./mvnw verify)..."
+if ! ./mvnw verify -q -Dskip.git.hooks=true --no-transfer-progress; then
+    echo ""
+    echo "ERROR: build/tests failed. Push aborted. Run ./mvnw verify to see the full output."
+    exit 1
+fi
+
+echo "pre-push: OK. Pushing."
+exit 0
