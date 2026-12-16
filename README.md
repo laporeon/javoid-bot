@@ -82,6 +82,8 @@ cp .env.example .env
 |----------------------|----------|-----------------------------------------------------------------------------------------------------|
 | `DISCORD_TOKEN`      | Yes      | Your Discord bot token                                                                              |
 | `WELCOME_CHANNEL_ID` | Yes      | ID of the text channel where welcome messages are sent                                              |
+| `RULES_CHANNEL_ID`        | No       | ID of the rules channel mentioned in the welcome message (needs `INTRODUCTION_CHANNEL_ID` too)     |
+| `INTRODUCTION_CHANNEL_ID` | No       | ID of the introductions channel mentioned in the welcome message (needs `RULES_CHANNEL_ID` too)   |
 | `GEMINI_API_KEY`     | No       | API key from [Google AI Studio](https://aistudio.google.com/). Without it, `/resumo` is unavailable |
 | `GEMINI_MODEL`       | No       | Gemini model used by `/resumo` (default: `gemini-3.5-flash-lite`)                                   |
 | `TMDB_API_KEY`       | No       | API key from [TMDB](https://www.themoviedb.org/settings/api). Without it, `/filmes` is unavailable  |

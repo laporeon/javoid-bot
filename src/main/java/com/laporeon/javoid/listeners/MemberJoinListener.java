@@ -30,7 +30,10 @@ public class MemberJoinListener extends ListenerAdapter {
                 member.getUser().isBot());
         if (member.getUser().isBot()) return;
 
-        Guild guild = event.getGuild();
+        sendWelcome(event.getGuild(), member);
+    }
+
+    public static void sendWelcome(Guild guild, Member member) {
         TextChannel channel = guild.getTextChannelById(EnvironmentConfiguration.welcomeChannelId());
         if (channel == null) {
             log.warn("welcome channel not found | guild_id={}", guild.getId());
@@ -40,7 +43,7 @@ public class MemberJoinListener extends ListenerAdapter {
         long memberCount = guild.getMembers().stream()
                 .filter(guildMember -> !guildMember.getUser().isBot())
                 .count();
-        String message = BundleManager.get("welcome.body", member.getAsMention(), memberCount);
+        String message = buildWelcomeMessage(member, memberCount);
 
         CompletableFuture.supplyAsync(() -> {
                     try {
@@ -78,7 +81,21 @@ public class MemberJoinListener extends ListenerAdapter {
                 });
     }
 
-    private void logSendFailure(Guild guild, Member member, Throwable failure) {
+    private static String buildWelcomeMessage(Member member, long memberCount) {
+        String body = BundleManager.get("welcome.body", member.getAsMention(), memberCount);
+        var rulesChannelId = EnvironmentConfiguration.rulesChannelId();
+        var introductionChannelId = EnvironmentConfiguration.introductionChannelId();
+        if (rulesChannelId.isEmpty() || introductionChannelId.isEmpty()) return body;
+
+        return body
+                + "\n\n"
+                + BundleManager.get(
+                        "welcome.body.complement",
+                        "<#" + rulesChannelId.get() + ">",
+                        "<#" + introductionChannelId.get() + ">");
+    }
+
+    private static void logSendFailure(Guild guild, Member member, Throwable failure) {
         log.error("failed to send welcome message | guild_id={} user_id={}", guild.getId(), member.getId(), failure);
     }
 }

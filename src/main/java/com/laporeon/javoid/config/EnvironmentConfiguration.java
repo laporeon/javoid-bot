@@ -15,6 +15,14 @@ public class EnvironmentConfiguration {
         return require("WELCOME_CHANNEL_ID");
     }
 
+    public static Optional<String> rulesChannelId() {
+        return get("RULES_CHANNEL_ID");
+    }
+
+    public static Optional<String> introductionChannelId() {
+        return get("INTRODUCTION_CHANNEL_ID");
+    }
+
     public static Optional<String> geminiApiKey() {
         return get("GEMINI_API_KEY");
     }
