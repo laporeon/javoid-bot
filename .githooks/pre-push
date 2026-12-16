@@ -1,11 +1,36 @@
 #!/bin/sh
-# Pre-push: validates the whole project (Spotless + compile + tests) before sending to the remote.
+# Pre-push: validates the whole project before sending anything to the remote.
+#   1. Formatting (Spotless) — check only, never rewrites your files.
+#   2. Build + tests (./mvnw verify).
 # Skip in emergencies with: git push --no-verify
 
-ZERO_SHA="0000000000000000000000000000000000000000"
-SHOULD_VALIDATE=false
+# Send all output to stderr so it always shows up in git clients/IDEs.
+exec 1>&2
 
-# stdin: <local ref> <local sha> <remote ref> <remote sha> — ignore pure branch deletions.
+# ---------- Output helpers ----------
+# Colors only on a real terminal and when NO_COLOR is not set.
+if [ -t 2 ] && [ -z "${NO_COLOR:-}" ]; then
+    RED=$(printf '\033[0;31m'); GREEN=$(printf '\033[0;32m'); YELLOW=$(printf '\033[0;33m')
+    CYAN=$(printf '\033[0;36m'); BOLD=$(printf '\033[1m'); NC=$(printf '\033[0m')
+else
+    RED=''; GREEN=''; YELLOW=''; CYAN=''; BOLD=''; NC=''
+fi
+
+step()  { printf '%s[%s/%s]%s %s\n' "$CYAN" "$1" "$TOTAL_STEPS" "$NC" "$2"; }
+ok()    { printf '      %s✓ %s%s\n' "$GREEN" "$1" "$NC"; }
+fail()  { printf '      %s✗ %s%s\n' "$RED" "$1" "$NC"; }
+hint()  { printf '      %s%s%s\n' "$YELLOW" "$1" "$NC"; }
+
+TOTAL_STEPS=2
+ZERO_SHA="0000000000000000000000000000000000000000"
+START=$(date +%s)
+MVN="./mvnw -q -B --no-transfer-progress -Dskip.git.hooks=true"
+LOG=$(mktemp "${TMPDIR:-/tmp}/pre-push.XXXXXX")
+trap 'rm -f "$LOG"' EXIT
+
+# ---------- What is being pushed ----------
+# stdin: <local ref> <local sha> <remote ref> <remote sha>. Ignore pure branch/tag deletions.
+SHOULD_VALIDATE=false
 while read -r _ LOCAL_SHA _ _; do
     if [ "$LOCAL_SHA" != "$ZERO_SHA" ]; then
         SHOULD_VALIDATE=true
@@ -13,23 +38,43 @@ while read -r _ LOCAL_SHA _ _; do
 done
 
 if [ "$SHOULD_VALIDATE" = false ]; then
-    echo "pre-push: branch deletion detected. Skipping validations."
+    printf '%spre-push:%s deletion push detected, nothing to validate.\n' "$CYAN" "$NC"
     exit 0
 fi
 
-echo "pre-push: checking formatting (Spotless)..."
-if ! ./mvnw spotless:check -q -Dskip.git.hooks=true --no-transfer-progress; then
+printf '%s%spre-push%s — validating the whole project (this may take a while)\n\n' "$BOLD" "$CYAN" "$NC"
+
+# ---------- 1) Formatting ----------
+step 1 "Checking code format with Spotless..."
+if $MVN spotless:check >"$LOG" 2>&1; then
+    ok "Code is properly formatted"
+else
+    fail "Formatting violations found"
+    # Show only the files Spotless complains about instead of the whole Maven stack trace.
+    grep -E '\.java' "$LOG" | sed -E 's/^\[?(ERROR|WARNING)\]? *//' | sort -u | head -n 10 | while read -r line; do
+        printf '        %s• %s%s\n' "$RED" "$line" "$NC"
+    done
     echo ""
-    echo "ERROR: formatting violations found. Run ./mvnw spotless:apply, commit and push again."
+    hint "Fix with:  ./mvnw spotless:apply   (or: make format)"
+    hint "Then commit the fix and push again."
     exit 1
 fi
 
-echo "pre-push: running build and tests (./mvnw verify)..."
-if ! ./mvnw verify -q -Dskip.git.hooks=true --no-transfer-progress; then
+# ---------- 2) Build + tests ----------
+step 2 "Running build and tests (./mvnw verify)..."
+if $MVN verify >"$LOG" 2>&1; then
+    ok "Build and tests passed"
+else
+    fail "Build or tests failed"
+    # Surface the useful lines (compile errors, failed tests) instead of the full Maven output.
+    grep -E 'ERROR|FAIL|Tests run:.*(Failures: [1-9]|Errors: [1-9])' "$LOG" | head -n 15 | while read -r line; do
+        printf '        %s%s%s\n' "$RED" "$line" "$NC"
+    done
     echo ""
-    echo "ERROR: build/tests failed. Push aborted. Run ./mvnw verify to see the full output."
+    hint "Run ./mvnw verify to see the full output."
     exit 1
 fi
 
-echo "pre-push: OK. Pushing."
+ELAPSED=$(( $(date +%s) - START ))
+printf '\n%s%sAll checks passed%s (%ss) — pushing.\n' "$BOLD" "$GREEN" "$NC" "$ELAPSED"
 exit 0
