@@ -11,8 +11,9 @@ FROM eclipse-temurin:21-jre-alpine-3.21
 WORKDIR /app
 
 RUN apk upgrade --no-cache \
-    && addgroup -S javoidbot \
-    && adduser -S javoidbot -G javoidbot
+    && addgroup -g 1000 javoidbot \
+    && adduser -D -u 1000 -G javoidbot javoidbot \
+    && chown javoidbot:javoidbot /app
 
 COPY --from=build --chown=javoidbot:javoidbot /app/target/javoid-bot.jar app.jar
 
